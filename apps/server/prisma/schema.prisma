@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  displayName  String?
+  avatarUrl    String?
+  isOnline     Boolean  @default(false)
+  lastSeen     DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sentMessages  Message[]            @relation("SentMessages")
+  conversations ConversationMember[]
+  reactions     Reaction[]
+
+  @@index([email])
+  @@index([username])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  name      String? // null for DMs, set for groups
+  isGroup   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  ConversationMember[]
+  messages Message[]
+}
+
+model ConversationMember {
+  id              String     @id @default(cuid())
+  userId          String
+  conversationId  String
+  role            MemberRole @default(MEMBER)
+  joinedAt        DateTime   @default(now())
+  lastDeliveredAt DateTime   @default(now())
+  lastReadAt      DateTime   @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, conversationId])
+  @@index([conversationId])
+}
+
+model Message {
+  id      String      @id @default(cuid())
+  content String?
+  type    MessageType @default(TEXT)
+
+  // File attachments metadata
+  fileUrl  String?
+  fileName String?
+  fileSize Int?
+  mimeType String?
+
+  senderId       String
+  conversationId String
+
+  // Self-relation for quoted replies
+  replyToId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isEdited  Boolean  @default(false)
+  isDeleted Boolean  @default(false)
+
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  replyTo Message?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies Message[] @relation("MessageReplies")
+
+  reactions Reaction[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, messageId, emoji]) // Prevent duplicate exact reactions
+  @@index([messageId])
+}
+
+enum MemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}

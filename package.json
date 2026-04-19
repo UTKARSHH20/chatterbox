@@ -1,0 +1,26 @@
+{
+  "name": "chatterbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade real-time chat application",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:migrate": "npm run migrate --workspace=apps/server",
+    "db:generate": "npm run generate --workspace=apps/server",
+    "db:studio": "npm run studio --workspace=apps/server"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "npm@11.6.2"
+}
