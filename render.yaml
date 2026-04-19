@@ -2,8 +2,9 @@ services:
   - type: web
     name: chatterbox-server
     env: node
+    plan: free
     rootDir: apps/server
-    repo: https://github.com/yourusername/chatterbox # Replace when you push to GitHub
+    repo: https://github.com/UTKARSHH20/chatterbox 
     buildCommand: npm install && npm run build
     startCommand: npm run start
     envVars:
@@ -14,8 +15,8 @@ services:
       - key: API_URL
         value: https://chatterbox-server.onrender.com/api
       - key: FRONTEND_URL
-        value: https://chatterbox-web.vercel.app # Replace with your real Vercel URL later
+        value: https://chatterbox-web.vercel.app
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
-        sync: false # You must provide this manually down in Render dashboard
+        sync: false
